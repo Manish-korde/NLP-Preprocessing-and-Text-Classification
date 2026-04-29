@@ -12,7 +12,14 @@ warnings.filterwarnings('ignore')
 
 def clean_text(text):
     text = text.lower()
-    text = re.sub(r'[^a-zA-Z\s]', '', text)
+    # Replace URLs
+    text = re.sub(r'(http\S+|www\.\S+)', ' httpurl ', text)
+    # Replace money amounts
+    text = re.sub(r'\$\d+(?:,\d+)?(?:\.\d+)?', ' moneydollar ', text)
+    # Replace digits and phone numbers
+    text = re.sub(r'\b\d+\b', ' digitnumber ', text)
+    # Remove special characters
+    text = re.sub(r'[^a-z0-9\s]', ' ', text)
     text = re.sub(r'\s+', ' ', text).strip()
     return text
 

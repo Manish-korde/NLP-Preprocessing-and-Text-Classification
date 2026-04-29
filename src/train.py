@@ -13,7 +13,7 @@ from nltk.stem import WordNetLemmatizer
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
 
 import warnings
@@ -31,7 +31,14 @@ def download_data():
 
 def clean_text(text):
     text = text.lower()
-    text = re.sub(r'[^a-zA-Z\s]', '', text)
+    # Replace URLs
+    text = re.sub(r'(http\S+|www\.\S+)', ' httpurl ', text)
+    # Replace money amounts
+    text = re.sub(r'\$\d+(?:,\d+)?(?:\.\d+)?', ' moneydollar ', text)
+    # Replace digits and phone numbers
+    text = re.sub(r'\b\d+\b', ' digitnumber ', text)
+    # Remove special characters
+    text = re.sub(r'[^a-z0-9\s]', ' ', text)
     text = re.sub(r'\s+', ' ', text).strip()
     return text
 
@@ -61,14 +68,14 @@ def main():
     df['processed_text'] = df['message'].apply(lambda x: preprocess_text(x, stop_words, lemmatizer))
     
     print("Vectorizing data...")
-    tfidf_vectorizer = TfidfVectorizer(max_features=5000)
+    tfidf_vectorizer = TfidfVectorizer(max_features=10000, ngram_range=(1, 2))
     X = tfidf_vectorizer.fit_transform(df['processed_text'])
     y = df['label_encoded']
     
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
     
-    print("Training model (MultinomialNB)...")
-    model = MultinomialNB()
+    print("Training model (Logistic Regression with class balancing)...")
+    model = LogisticRegression(class_weight='balanced', max_iter=1000)
     model.fit(X_train, y_train)
     
     print("Evaluating model...")
