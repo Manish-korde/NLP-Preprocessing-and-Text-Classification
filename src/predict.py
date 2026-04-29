@@ -12,6 +12,8 @@ warnings.filterwarnings('ignore')
 
 def clean_text(text):
     text = text.lower()
+    # Replace explicit [link] strings that users might type
+    text = re.sub(r'\[link\]', ' httpurl ', text)
     # Replace URLs
     text = re.sub(r'(http\S+|www\.\S+)', ' httpurl ', text)
     # Replace money amounts

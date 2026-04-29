@@ -13,7 +13,7 @@ from nltk.stem import WordNetLemmatizer
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report
 
 import warnings
@@ -31,6 +31,8 @@ def download_data():
 
 def clean_text(text):
     text = text.lower()
+    # Replace explicit [link] strings that users might type
+    text = re.sub(r'\[link\]', ' httpurl ', text)
     # Replace URLs
     text = re.sub(r'(http\S+|www\.\S+)', ' httpurl ', text)
     # Replace money amounts
@@ -74,8 +76,8 @@ def main():
     
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
     
-    print("Training model (Logistic Regression with class balancing)...")
-    model = LogisticRegression(class_weight='balanced', max_iter=1000)
+    print("Training model (Random Forest with class balancing)...")
+    model = RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42)
     model.fit(X_train, y_train)
     
     print("Evaluating model...")
